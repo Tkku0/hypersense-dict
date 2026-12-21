@@ -112,7 +112,14 @@ export default function App() {
   // Core lookup handler (logs every lookup to History automatically!)
   const performLookup = useCallback(
     async (term, opts = {}) => {
-      const { source = 'search', contextSentence = '', openView = true, forceAi = false, forceFree = false } = opts;
+      const {
+        source = 'search',
+        contextSentence = '',
+        openView = true,
+        forceAi = false,
+        forceFree = false,
+        recordHistory = true
+      } = opts;
       if (!term || !term.trim()) return null;
 
       if (openView) {
@@ -129,9 +136,11 @@ export default function App() {
           forceFree,
           skipCache: forceAi
         });
-        const nextHistory = addToHistory(result, source, contextSentence);
-        setHistory(nextHistory);
-        setStreak(getStreak());
+        if (recordHistory) {
+          const nextHistory = addToHistory(result, source, contextSentence);
+          setHistory(nextHistory);
+          setStreak(getStreak());
+        }
 
         if (openView) {
           setCurrentEntry(result);
@@ -321,6 +330,8 @@ export default function App() {
                 performLookup(word, { ...opts, openView: false })
               }
               onOpenFullWord={(entry) => {
+                setHistory(addToHistory(entry, 'camera', entry.contextSentence || ''));
+                setStreak(getStreak());
                 setCurrentEntry(entry);
                 setActiveTab('lookup');
                 window.scrollTo({ top: 0, behavior: 'smooth' });

@@ -136,13 +136,13 @@ export default function ScannerView({
     };
   }, [stopCamera]);
 
-  // Fast lookup helper for Live Lens floating card (uses free/cached lookup so zero lag & zero wasted API quota)
+  // Fast lookup helper for Live Lens floating card (zero lag, zero quota waste, zero history spam)
   const fetchLiveCardMeaning = useCallback(
-    async (word, contextSentence) => {
+    async (word, contextSentence, recordHistory = false) => {
       const clean = (word || '').trim();
       if (!clean || clean.length < 2) return;
       const lower = clean.toLowerCase();
-      if (lower === lastLookupWordRef.current) return;
+      if (!recordHistory && lower === lastLookupWordRef.current) return;
       lastLookupWordRef.current = lower;
 
       setLiveCardLoading(true);
@@ -150,7 +150,8 @@ export default function ScannerView({
         const res = await onLookupWord(clean, {
           source: 'camera',
           contextSentence: contextSentence || '',
-          forceFree: true
+          forceFree: true,
+          recordHistory
         });
         if (lastLookupWordRef.current === lower) {
           setLiveCard(res);
@@ -333,7 +334,8 @@ export default function ScannerView({
     setLockedWord(wordText);
     setDetectedCenter(wordText);
     lastLookupWordRef.current = '';
-    fetchLiveCardMeaning(wordText, detectedContext);
+    // Explicitly tapped by user -> log to history
+    fetchLiveCardMeaning(wordText, detectedContext, true);
   };
 
   // Photo Upload / Snap OCR
@@ -749,7 +751,18 @@ export default function ScannerView({
 
                         <div className="flex items-center gap-1 shrink-0">
                           <button
-                            onClick={() => setLockedWord(lockedWord ? null : liveCard?.word || detectedCenter)}
+                            onClick={() => {
+                              setLockedWord(lockedWord ? null : liveCard?.word || detectedCenter);
+                              if (!lockedWord && liveCard?.word) {
+                                // User explicitly locked this word to inspect it
+                                onLookupWord(liveCard.word, {
+                                  source: 'camera',
+                                  contextSentence: liveCard.contextSentence || detectedContext || '',
+                                  forceFree: true,
+                                  recordHistory: true
+                                }).catch(() => {});
+                              }
+                            }}
                             className={`p-2 rounded-xl transition-colors ${
                               lockedWord
                                 ? 'bg-sky-100 text-sky-700 dark:bg-sky-500/25 dark:text-sky-300'
