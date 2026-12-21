@@ -104,7 +104,7 @@ export default function App() {
   // Core lookup handler (logs every lookup to History automatically!)
   const performLookup = useCallback(
     async (term, opts = {}) => {
-      const { source = 'search', contextSentence = '', openView = true, forceAi = false } = opts;
+      const { source = 'search', contextSentence = '', openView = true, forceAi = false, forceFree = false } = opts;
       if (!term || !term.trim()) return null;
 
       if (openView) {
@@ -118,6 +118,7 @@ export default function App() {
           contextSentence,
           settings,
           forceAi,
+          forceFree,
           skipCache: forceAi
         });
         const nextHistory = addToHistory(result, source, contextSentence);

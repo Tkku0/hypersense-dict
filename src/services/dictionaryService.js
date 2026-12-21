@@ -303,6 +303,7 @@ export async function lookupTerm(rawQuery, options = {}) {
     contextSentence = '',
     settings = {},
     forceAi = false,
+    forceFree = false,
     skipCache = false
   } = options;
 
@@ -310,7 +311,8 @@ export async function lookupTerm(rawQuery, options = {}) {
   const isPhrase = query.split(/\s+/).length > 1;
   const normalizedKey = query.toLowerCase();
   const canUseAi = Boolean(
-    settings?.aiEnabled &&
+    !forceFree &&
+      settings?.aiEnabled &&
       settings?.aiApiKey?.trim() &&
       (forceAi || settings?.aiAutoEnhance !== false)
   );
