@@ -1,0 +1,91 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: hidden;
+  }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(139, 92, 246, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(139, 92, 246, 0.45);
+}
+
+/* Hide scrollbar for pill strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* 3D Flashcard Flip */
+.perspective-1000 {
+  perspective: 1200px;
+}
+
+.transform-style-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Safe area padding for iOS/Android bottom nav */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Subtle dot pattern background */
+.bg-dots-light {
+  background-image: radial-gradient(rgba(124, 58, 237, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.bg-dots-dark {
+  background-image: radial-gradient(rgba(167, 139, 250, 0.1) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Clickable word token hover */
+.word-token {
+  @apply cursor-pointer rounded px-0.5 transition-colors hover:bg-brand-100 hover:text-brand-800 dark:hover:bg-brand-900/50 dark:hover:text-brand-200;
+}
+
+/* Gradient hero accent */
+.brand-gradient {
+  background: linear-gradient(135deg, #c026d3 0%, #8b5cf6 52%, #6d28d9 100%);
+}
+
+.brand-gradient-soft {
+  background: linear-gradient(135deg, rgba(192, 38, 211, 0.1) 0%, rgba(139, 92, 246, 0.1) 55%, rgba(109, 40, 217, 0.08) 100%);
+}

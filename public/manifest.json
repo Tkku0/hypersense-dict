@@ -1,0 +1,24 @@
+{
+  "name": "HyperSense EN-HI Visual Dictionary",
+  "short_name": "HyperSense",
+  "description": "Camera-powered English & Hindi Visual Dictionary and Vocabulary Studio",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0b14",
+  "theme_color": "#7c3aed",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
