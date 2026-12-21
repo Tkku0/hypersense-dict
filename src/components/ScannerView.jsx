@@ -54,6 +54,7 @@ export default function ScannerView({
 
   // Live Camera Lens state
   const [cameraActive, setCameraActive] = useState(false);
+  const [startingCamera, setStartingCamera] = useState(false);
   const [cameraError, setCameraError] = useState('');
   const [livePaused, setLivePaused] = useState(false);
   const [lockedWord, setLockedWord] = useState(null);
@@ -269,6 +270,7 @@ export default function ScannerView({
   }, [fetchLiveCardMeaning]);
 
   const startLiveCamera = async () => {
+    setStartingCamera(true);
     setCameraError('');
     setLivePaused(false);
     setLockedWord(null);
@@ -310,6 +312,8 @@ export default function ScannerView({
       setCameraError(
         'Camera permission denied or unavailable. Make sure Safari/Chrome has Camera access allowed, or use Photo Scan.'
       );
+    } finally {
+      setStartingCamera(false);
     }
   };
 
@@ -415,6 +419,16 @@ export default function ScannerView({
 
   const tokenizedLines = tokenizeText(ocrResult?.text || '');
   const hasAiKey = Boolean(settings?.aiApiKey?.trim());
+  const autoStartAttemptedRef = useRef(false);
+
+  // Immediately start live camera on open — single tap from bottom bar / home!
+  useEffect(() => {
+    if (tab === 'live' && !cameraActive && !autoStartAttemptedRef.current) {
+      autoStartAttemptedRef.current = true;
+      startLiveCamera();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const isLiveCardSaved = liveCard ? savedWords.some((w) => w.id === liveCard.word.toLowerCase()) : false;
   const activeRoi =
     boxSize === 'word'
@@ -441,7 +455,10 @@ export default function ScannerView({
       {/* Mode Tabs */}
       <div className="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-slate-200/75 dark:bg-slate-800/80">
         <button
-          onClick={() => setTab('live')}
+          onClick={() => {
+            setTab('live');
+            if (!cameraActive) startLiveCamera();
+          }}
           className={`flex items-center justify-center gap-1.5 py-2.5 rounded-xl text-xs font-bold transition-all ${
             tab === 'live'
               ? 'brand-gradient text-white shadow-sm'
@@ -482,6 +499,15 @@ export default function ScannerView({
       {tab === 'live' && (
         <div className="space-y-3">
           {!cameraActive ? (
+            startingCamera ? (
+              <div className="rounded-3xl bg-slate-950 border border-slate-800 shadow-2xl h-[62vh] min-h-[380px] flex flex-col items-center justify-center text-white gap-3">
+                <div className="w-14 h-14 rounded-2xl brand-gradient flex items-center justify-center shadow-glow">
+                  <Loader2 className="w-7 h-7 animate-spin" />
+                </div>
+                <div className="font-bold text-base">Opening Live Camera Lens...</div>
+                <p className="text-xs text-slate-400">Allow camera permission if prompted</p>
+              </div>
+            ) : (
             <div className="rounded-3xl bg-white dark:bg-[#151526] border border-slate-200/80 dark:border-slate-800/80 shadow-card dark:shadow-card-dark p-6 sm:p-8 text-center">
               <div className="w-16 h-16 rounded-3xl brand-gradient text-white flex items-center justify-center mx-auto mb-4 shadow-glow">
                 <Crosshair className="w-8 h-8" />
@@ -519,6 +545,7 @@ export default function ScannerView({
                 Note: First time opening Live Lens loads a tiny (~2 MB) on-device English OCR model. Uske baad live detection turant chalta hai!
               </p>
             </div>
+            )
           ) : (
             /* LIVE FULL-BLEED VIEWFINDER */
             <div className="relative rounded-3xl overflow-hidden bg-black shadow-2xl border border-slate-800 h-[68vh] min-h-[460px] max-h-[700px]">

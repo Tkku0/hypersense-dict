@@ -40,8 +40,9 @@ export default function SettingsView({
     setTestResult(null);
     try {
       const msg = await testAiConnection(settings);
-      setTestResult({ ok: true, msg });
-      onNotify('API Key verified!', 'success');
+      onUpdateSettings({ aiEnabled: true });
+      setTestResult({ ok: true, msg: `${msg} AI Power Mode is now ON.` });
+      onNotify('API Key verified & AI Mode turned ON!', 'success');
     } catch (err) {
       setTestResult({ ok: false, msg: err.message || 'Connection failed.' });
       onNotify('API Key check failed.', 'error');
@@ -99,8 +100,18 @@ export default function SettingsView({
               <KeyRound className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="font-bold text-base text-slate-900 dark:text-white flex items-center gap-2">
+              <h2 className="font-bold text-base text-slate-900 dark:text-white flex flex-wrap items-center gap-2">
                 AI Power Mode (Optional API Key)
+                {settings.aiApiKey?.trim() && settings.aiEnabled && (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300">
+                    Active
+                  </span>
+                )}
+                {settings.aiApiKey?.trim() && !settings.aiEnabled && (
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300">
+                    Paused
+                  </span>
+                )}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 Unlocks deep Vocabulary.com stories, Hindi examples, exact context meaning & AI Vision OCR.
@@ -167,7 +178,13 @@ export default function SettingsView({
               <input
                 type={showKey ? 'text' : 'password'}
                 value={settings.aiApiKey || ''}
-                onChange={(e) => onUpdateSettings({ aiApiKey: e.target.value })}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  onUpdateSettings({
+                    aiApiKey: val,
+                    ...(val.trim().length > 8 ? { aiEnabled: true } : { aiEnabled: false })
+                  });
+                }}
                 placeholder={settings.aiProvider === 'gemini' ? 'AIzaSy...' : 'sk-...'}
                 className="w-full pl-3.5 pr-11 py-2.5 rounded-xl text-sm font-mono bg-slate-100 dark:bg-[#0e0e19] border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white outline-none focus:border-brand-500"
               />

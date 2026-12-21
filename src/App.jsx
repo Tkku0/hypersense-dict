@@ -32,7 +32,14 @@ import {
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('lookup'); // 'lookup' | 'scan' | 'saved' | 'revise' | 'history' | 'settings'
-  const [settings, setSettings] = useState(() => getSettings());
+  // Also remove stale free-mode hint banner if user opens a word when AI is active
+  const [settings, setSettings] = useState(() => {
+    const loaded = getSettings();
+    if (loaded.aiApiKey?.trim() && !loaded.aiEnabled) {
+      return saveSettings({ aiEnabled: true });
+    }
+    return loaded;
+  });
   const [savedWords, setSavedWords] = useState(() => getSavedWords());
   const [collections, setCollections] = useState(() => getCollections());
   const [history, setHistory] = useState(() => getHistory());
@@ -85,6 +92,7 @@ export default function App() {
     setStreak(getStreak());
   };
 
+  // Also auto-detect saved API key on startup if user pasted one earlier while toggle was off
   const handleUpdateSettings = (partial) => {
     const next = saveSettings(partial);
     setSettings(next);

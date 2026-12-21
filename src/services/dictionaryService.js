@@ -23,7 +23,7 @@ export function splitSyllables(word) {
   return chunks.join('·');
 }
 
-function makeVocabStyleFallback(word, hindiMeaning, primaryDef, pos) {
+function makeVocabStyleFallback(word, hindiMeaning, primaryDef, pos, hasAiKey = false) {
   const clean = word.trim();
   if (primaryDef) {
     return `In plain words, "${clean}" (${pos || 'word'}) means: ${primaryDef.replace(/\.$/, '')}.${
@@ -31,7 +31,9 @@ function makeVocabStyleFallback(word, hindiMeaning, primaryDef, pos) {
     }`;
   }
   if (hindiMeaning) {
-    return `"${clean}" ka seedha Hindi matlab hai "${hindiMeaning}". Add an optional AI API key in Settings for deep Vocabulary.com-style stories, nuances, and memory tricks on every single word.`;
+    return hasAiKey
+      ? `"${clean}" ka Hindi matlab hai "${hindiMeaning}". Tap "AI Deep Dive" for a rich Vocabulary.com-style breakdown, nuances, and memory tricks.`
+      : `"${clean}" ka seedha Hindi matlab hai "${hindiMeaning}". Turn on AI Power Mode with an API key in Settings for deep Vocabulary.com-style stories, nuances, and memory tricks.`;
   }
   return `Looking up "${clean}". Try checking spelling or enabling AI Power Mode in Settings for phrase and slang explanations.`;
 }
@@ -316,6 +318,7 @@ export async function lookupTerm(rawQuery, options = {}) {
       settings?.aiApiKey?.trim() &&
       (forceAi || settings?.aiAutoEnhance !== false)
   );
+  const hasAiKey = Boolean(settings?.aiApiKey?.trim());
   const cacheKey = `${canUseAi ? 'ai' : 'free'}::${normalizedKey}::${contextSentence.trim().toLowerCase().slice(0, 80)}`;
 
   // 1. Check cache
@@ -489,7 +492,7 @@ export async function lookupTerm(rawQuery, options = {}) {
     hindiMeaning: hindiTranslation || '',
     transliteration: '',
     register: isPhrase ? 'Phrase / Sentence' : primaryPos ? primaryPos.toUpperCase() : 'English',
-    quickTake: makeVocabStyleFallback(dictData?.word || query, hindiTranslation, primaryDef, primaryPos),
+    quickTake: makeVocabStyleFallback(dictData?.word || query, hindiTranslation, primaryDef, primaryPos, hasAiKey),
     hinglishTip: hindiTranslation
       ? `Seedha matlab: "${hindiTranslation}".${isPhrase ? ' Ye ek phrase/sentence hai — AI mode on karne par har word ka exact nuance milega.' : ''}`
       : '',

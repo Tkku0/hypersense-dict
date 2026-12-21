@@ -66,6 +66,7 @@ export default function WordResultView({
   const isSaved = Boolean(savedItem);
   const meanings = entry.meanings || [];
   const safePosIdx = activePosIdx < meanings.length ? activePosIdx : 0;
+  const hasAiKey = Boolean(settings?.aiApiKey?.trim());
 
   const playAudio = (tag, text, lang, rate, audioUrl = null) => {
     setSpeakingTag(tag);
@@ -99,9 +100,7 @@ export default function WordResultView({
     }
   };
 
-  const hasAiKey = Boolean(settings?.aiApiKey?.trim());
-
-  return (
+    return (
     <div className={`animate-slide-up ${compact ? '' : 'space-y-4'}`}>
       {/* Top Action Bar */}
       {!compact && (
@@ -311,8 +310,20 @@ export default function WordResultView({
           {/* Vocabulary.com Style "Quick Take" */}
           {entry.quickTake && (
             <div className="mt-5 pt-5 border-t border-slate-100 dark:border-slate-800">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400 mb-2">
-                <BookOpen className="w-3.5 h-3.5" /> The Quick Take
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-600 dark:text-brand-400">
+                  <BookOpen className="w-3.5 h-3.5" /> The Quick Take
+                </div>
+                {hasAiKey && !entry.aiEnhanced && onEnhanceWithAi && (
+                  <button
+                    onClick={() => onEnhanceWithAi(entry.word, entry.contextSentence)}
+                    disabled={aiLoading}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold brand-gradient text-white shadow-sm disabled:opacity-60"
+                  >
+                    <RefreshCw className={`w-3 h-3 ${aiLoading ? 'animate-spin' : ''}`} />
+                    {aiLoading ? 'Enhancing...' : 'AI Deep Dive'}
+                  </button>
+                )}
               </div>
               <p className="font-serif text-[17px] sm:text-[19px] leading-relaxed text-slate-800 dark:text-slate-100">
                 <ClickableText text={entry.quickTake} onLookupWord={onLookupWord} />
